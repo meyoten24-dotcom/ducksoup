@@ -53,6 +53,27 @@ Notes:
 - Ensure `Settings.json` exists on host and contains valid database credentials.
 - For internet/public deployment, terminate TLS in reverse proxy and enable `WebSecureCookies=true`.
 
+
+### Remote Linux deployment (SSH)
+
+For automated remote deployment, use:
+
+```bash
+./scripts/deploy_remote.sh <host> <user> <password> [remote_dir]
+```
+
+Example:
+
+```bash
+./scripts/deploy_remote.sh 195.149.93.59 root 'your-password' /opt/ducksoup
+```
+
+This script will:
+- install Docker on the remote server,
+- clone/update DuckSoup repo,
+- create `Settings.json` if missing,
+- run `docker compose up -d --build`.
+
 ## Motivation
 
 Since florian0 released [SRO_DevKit](https://gitlab.com/florian0/sro_devkit) as a client addition, Devsome
