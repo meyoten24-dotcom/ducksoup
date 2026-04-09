@@ -14,10 +14,16 @@ some extra performance and security! Also DuckSoup is developed under the concep
 
 ## Production panel & secure auth cookies
 
-DuckSoup now includes a lightweight built-in panel at `/panel` that mirrors the workflow of modern commercial filters:
+DuckSoup includes a built-in operations panel at `/panel` designed for live filter control workflows:
 
 - Login with panel credentials using the existing `/api/v1/auth/login` flow.
-- Read live metrics from `/api/v1/panel/overview` (gateway/download/agent/total sessions, uptime, version).
+- Bootstrap endpoint `/api/v1/panel/bootstrap` for loading overview + services + managed settings in one call.
+- Service control endpoints:
+  - `POST /api/v1/panel/services/{name}/start`
+  - `POST /api/v1/panel/services/{name}/stop`
+- Global settings management endpoints:
+  - `GET /api/v1/panel/global-settings`
+  - `PUT /api/v1/panel/global-settings`
 - Auto-refresh overview every 5 seconds for operations visibility.
 
 To harden production auth cookies, configure these keys in `Settings.json`:
@@ -33,6 +39,19 @@ Example:
   "WebCookieSameSite": "Lax"
 }
 ```
+
+## Container deployment
+
+You can deploy using Docker:
+
+```bash
+docker compose up --build -d
+```
+
+Notes:
+- The panel will be available on `http://<host>:9000/panel`.
+- Ensure `Settings.json` exists on host and contains valid database credentials.
+- For internet/public deployment, terminate TLS in reverse proxy and enable `WebSecureCookies=true`.
 
 ## Motivation
 
