@@ -1,4 +1,4 @@
-﻿namespace API.Settings;
+namespace API.Settings;
 
 public interface ISettings : IDisposable
 {
@@ -13,6 +13,8 @@ public interface ISettings : IDisposable
     int MaximumPool { get; set; }
     int MinimumPool { get; set; }
     int ConnectionLifetime { get; set; }
+    bool WebSecureCookies { get; set; }
+    string WebCookieSameSite { get; set; }
 
     ISettings Init();
 }

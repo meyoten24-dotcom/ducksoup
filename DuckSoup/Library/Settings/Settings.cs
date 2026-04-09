@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using API.Settings;
 
@@ -19,6 +19,8 @@ public class Settings : ISettings
     public int MaximumPool { get; set; }
     public int MinimumPool { get; set; }
     public int ConnectionLifetime { get; set; }
+    public bool WebSecureCookies { get; set; }
+    public string WebCookieSameSite { get; set; }
 
     public ISettings Init()
     {
@@ -33,6 +35,8 @@ public class Settings : ISettings
         MaximumPool = 500;
         MinimumPool = 50;
         ConnectionLifetime = 0;
+        WebSecureCookies = false;
+        WebCookieSameSite = "Lax";
 
         return this;
     }
@@ -47,5 +51,6 @@ public class Settings : ISettings
         LogDb = null;
         AccountDb = null;
         ProxyDb = null;
+        WebCookieSameSite = null;
     }
 }

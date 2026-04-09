@@ -11,6 +11,29 @@ PacketHandler part which has some links to Chernobyls PacketHandler.
 Why is DuckSoup so special? It uses `.NET 10.0 (C#14)` which is by far more porefull, advanced and it can be used on Linux for
 some extra performance and security! Also DuckSoup is developed under the concept "quality over quantity".
 
+
+## Production panel & secure auth cookies
+
+DuckSoup now includes a lightweight built-in panel at `/panel` that mirrors the workflow of modern commercial filters:
+
+- Login with panel credentials using the existing `/api/v1/auth/login` flow.
+- Read live metrics from `/api/v1/panel/overview` (gateway/download/agent/total sessions, uptime, version).
+- Auto-refresh overview every 5 seconds for operations visibility.
+
+To harden production auth cookies, configure these keys in `Settings.json`:
+
+- `WebSecureCookies` (`true`/`false`) - set to `true` behind HTTPS/reverse proxy.
+- `WebCookieSameSite` (`Lax`, `Strict`, `None`) - defaults to `Lax`.
+
+Example:
+
+```json
+{
+  "WebSecureCookies": true,
+  "WebCookieSameSite": "Lax"
+}
+```
+
 ## Motivation
 
 Since florian0 released [SRO_DevKit](https://gitlab.com/florian0/sro_devkit) as a client addition, Devsome

@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using System.IO;
 using API.ServiceFactory;
@@ -25,7 +25,8 @@ public class SettingsManager : ISettingsManager
         }
 
         // if a config file exists deserialize and initialize it
-        Settings = JsonConvert.DeserializeObject<Settings>(File.ReadAllText(@"./Settings.json"));
+        Settings = JsonConvert.DeserializeObject<Settings>(File.ReadAllText(@"./Settings.json")) ?? new Settings();
+        NormalizeAndPersistSettings();
     }
 
     public ISettings Settings { get; private set; }
@@ -33,5 +34,22 @@ public class SettingsManager : ISettingsManager
     public void Dispose()
     {
         Settings = null;
+    }
+
+    private void NormalizeAndPersistSettings()
+    {
+        bool updated = false;
+
+        if (string.IsNullOrWhiteSpace(Settings.WebCookieSameSite))
+        {
+            Settings.WebCookieSameSite = "Lax";
+            updated = true;
+        }
+
+        if (updated)
+        {
+            File.WriteAllText(@"./Settings.json", JsonConvert.SerializeObject(Settings, Formatting.Indented));
+            Log.Information("Settings.json was normalized with missing defaults.");
+        }
     }
 }
