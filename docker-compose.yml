@@ -1,0 +1,11 @@
+version: '3.9'
+services:
+  ducksoup:
+    build: .
+    container_name: ducksoup
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./Settings.json:/app/Settings.json
+      - ./logs:/app/logs

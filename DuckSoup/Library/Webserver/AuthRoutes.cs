@@ -1,9 +1,11 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using API.Database.DuckSoup;
 using API.Enums;
 using API.ServiceFactory;
 using API.Services;
+using API.Settings;
 using API.Webserver;
 using Newtonsoft.Json;
 using WatsonWebserver.Core;
@@ -14,12 +16,14 @@ namespace DuckSoup.Library.Webserver;
 public class AuthRoutes
 {
     private readonly IAuthService _authService;
+    private readonly ISettings _settings;
     private readonly IUserService _userService;
 
     public AuthRoutes(IWebserverManager webserverManager)
     {
         _authService = ServiceFactory.Load<IAuthService>(typeof(IAuthService));
         _userService = ServiceFactory.Load<IUserService>(typeof(IUserService));
+        _settings = ServiceFactory.Load<ISettingsManager>(typeof(ISettingsManager)).Settings;
 
         webserverManager.addStaticRoute(HttpMethod.POST, "/api/v1/auth/login", LoginRoute);
         webserverManager.addStaticRoute(HttpMethod.POST, "/api/v1/auth/logout", LogoutRoute);
@@ -83,9 +87,9 @@ public class AuthRoutes
             string[] split = cookie.Split("=");
             if (split.Length != 2) continue;
 
-            if (!split[0].Equals("refresh_token")) continue;
+            if (!split[0].Trim().Equals("refresh_token")) continue;
 
-            refreshToken = split[1];
+            refreshToken = split[1].Trim();
             break;
         }
 
@@ -135,9 +139,7 @@ public class AuthRoutes
         string accessToken = _authService.GenerateAccessToken(user);
         string refreshToken = _authService.GenerateRefreshToken(user);
 
-        // TODO :: probably should enable secure if https is available
-        // ctx.Response.Headers["Set-Cookie"] = $"refresh_token={refreshToken};Secure; HttpOnly";
-        ctx.Response.Headers["Set-Cookie"] = $"refresh_token={refreshToken}; HttpOnly";
+        ctx.Response.Headers["Set-Cookie"] = BuildRefreshCookie(refreshToken, false);
         ctx.Response.StatusCode = 200;
         await ctx.Response.Send("{ \"access_token\": \"" + accessToken + "\"}");
     }
@@ -153,9 +155,7 @@ public class AuthRoutes
             return;
         }
 
-        // TODO :: probably should enable secure if https is available
-        // ctx.Response.Headers["Set-Cookie"] = $"refresh_token=deleted;Secure; HttpOnly; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-        ctx.Response.Headers["Set-Cookie"] = "refresh_token=deleted; HttpOnly; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        ctx.Response.Headers["Set-Cookie"] = BuildRefreshCookie("deleted", true);
         ctx.Response.StatusCode = 200;
         await ctx.Response.Send("{ \"status\": \"ok\"}");
     }
@@ -203,11 +203,26 @@ public class AuthRoutes
         string accessToken = _authService.GenerateAccessToken(user);
         string refreshToken = _authService.GenerateRefreshToken(user);
 
-        // TODO :: probably should enable secure if https is available
-        // ctx.Response.Headers["Set-Cookie"] = $"refresh_token={refreshToken};Secure; HttpOnly";
-        ctx.Response.Headers["Set-Cookie"] = $"refresh_token={refreshToken}; HttpOnly";
+        ctx.Response.Headers["Set-Cookie"] = BuildRefreshCookie(refreshToken, false);
         ctx.Response.StatusCode = 200;
         await ctx.Response.Send("{ \"access_token\": \"" + accessToken + "\"}");
+    }
+
+    private string BuildRefreshCookie(string token, bool expire)
+    {
+        List<string> options = new List<string>
+        {
+            $"refresh_token={token}",
+            "HttpOnly",
+            "Path=/",
+            $"SameSite={_settings.WebCookieSameSite}"
+        };
+
+        if (_settings.WebSecureCookies) options.Add("Secure");
+
+        if (expire) options.Add("expires=Thu, 01 Jan 1970 00:00:00 GMT");
+
+        return string.Join("; ", options);
     }
 }
 
