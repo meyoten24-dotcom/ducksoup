@@ -189,7 +189,7 @@ public class PanelRoutes
             .Select(s => s.Service.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        using DuckSoup context = new DuckSoup();
+        using API.Database.Context.DuckSoup context = new API.Database.Context.DuckSoup();
         return context.Services
             .Include(s => s.LocalMachine_Machine)
             .Include(s => s.RemoteMachine_Machine)
